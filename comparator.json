@@ -1,0 +1,17 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "theorem_names": [
+    "SignedTowerBehrend.Palomar.target_behrend_signed_tower_rothNumberNat",
+    "SignedTowerBehrend.Palomar.target_behrend_signed_tower_Icc_ThreeAPFree",
+    "SignedTowerBehrend.Palomar.target_behrend_signed_tower_natLog",
+    "SignedTowerBehrend.Palomar.target_behrend_signed_tower_asymptotic",
+    "SignedTowerBehrend.Palomar.target_beats_strijker_250735_asymptotic"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

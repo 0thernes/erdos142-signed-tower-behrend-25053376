@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Verify SignedTowerBehrend (Lean 4.34.1 + Mathlib + Exact Oracle)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run independent zero-float Python Fraction witness verifier
+        run: python3 -I -B verify_signed_tower_8192.py
+
+      - name: Install elan and pinned Lean 4.34.1
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib olean cache and build all targets
+        run: |
+          lake exe cache get
+          lake build SignedTowerBehrend PalomarChallenge PalomarSolution
+          lake env lean SignedTowerBehrend/VerifyAxioms.lean | tee ci_axioms.txt
+          grep -q "SignedTowerBehrend.behrend_signed_tower_rothNumberNat" ci_axioms.txt
+          ! grep -E "sorryAx|Lean.ofReduceBool|Lean.trustCompiler" ci_axioms.txt

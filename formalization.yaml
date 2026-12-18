@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# SPDX-License-Identifier: Apache-2.0
+version: v0.4
+project:
+  name: 'End-to-End Mathlib Lean 4 Signed-Displacement Torus Tower Behrend Lower Bound (C_4c < 2.5053376)'
+  description: 'End-to-end unconditional Lean 4.34.1 + Mathlib formalization proving N * 2^(-2.5053376 * sqrt(log_2 N)) <= rothNumberNat N (and natural-log constant < 2.0858304) directly on verbatim Mathlib definitions (rothNumberNat, ThreeAPFree, Finset.Icc), with zero sorry, zero native_decide, and standard axioms [propext, Classical.choice, Quot.sound]. Combines a two-state signed-displacement torus tower, Green-Wolf lattice dilation transfer, compactness-free potential trimming, and 32,776 pure-kernel integer grid checks.'
+  authors:
+  - Alexander Stephen Donahue
+  responsible_maintainers:
+  - Alexander Stephen Donahue
+  license: Apache-2.0
+  orcid: 0009-0006-8168-9648
+  github: 0thernes
+classification:
+  arxiv:
+  - math.CO
+  - math.NT
+  - cs.LO
+  msc2020:
+  - 11B25
+  - 05D10
+  - 68V15
+sources:
+- title: 'End-to-End Mathlib Lean 4 Signed-Displacement Torus Tower Behrend Lower Bound (C_4c < 2.5053376)'
+  authors:
+  - Alexander Stephen Donahue
+  id: https://github.com/0thernes/erdos142-signed-tower-behrend-25053376
+  type: original-proof
+  relationship: other
+  author_endorsement: participated
+  note: Original Mathlib Lean 4.34.1 formalization (not externally peer reviewed). Erdos Problem #142 remains open.
+status:
+  scope: '5 unconditional Mathlib Lean 4.34.1 theorems proving asymptotic Behrend lower bounds with base-2 constant < 2.5053376 (natural-log < 2.0858304) directly on verbatim Mathlib rothNumberNat and ThreeAPFree. Erdos Problem #142 remains open.'
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: &id001
+  - propext
+  - Classical.choice
+  - Quot.sound
+  main_results:
+  - declaration: SignedTowerBehrend.Palomar.target_behrend_signed_tower_rothNumberNat
+    file: PalomarSolution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
+  - declaration: SignedTowerBehrend.Palomar.target_behrend_signed_tower_Icc_ThreeAPFree
+    file: PalomarSolution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
+  - declaration: SignedTowerBehrend.Palomar.target_behrend_signed_tower_natLog
+    file: PalomarSolution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
+  - declaration: SignedTowerBehrend.Palomar.target_behrend_signed_tower_asymptotic
+    file: PalomarSolution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
+  - declaration: SignedTowerBehrend.Palomar.target_beats_strijker_250735_asymptotic
+    file: PalomarSolution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
+automation:
+  methods:
+  - method: manual
+    prompting_notes: Alexander Stephen Donahue directed problem selection, verification boundaries, and independent checks.
+  - method: agent
+    models:
+    - Gemini (Antigravity)
+    framework: Antigravity
+    tool_setup: Lean 4.34.1 + Mathlib, zero native_decide, exact zero-float Python Fraction witness verifier.
+  notes: AI-assisted formalization under human direction; zero sorry in proofs, zero native_decide, standard axioms only.
+review:
+  status: self-assessed
+  notes: Not externally peer reviewed. Verified with Lean 4.34.1 + Mathlib, #print axioms, and verify_signed_tower_8192.py.
