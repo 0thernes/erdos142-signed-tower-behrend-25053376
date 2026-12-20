@@ -139,7 +139,7 @@ def main():
         "act_checks": act_checks,
         "status": "PASS",
     }
-    (base / "oracle_receipt.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
+    (base / "oracle_receipt.json").write_bytes((json.dumps(receipt, indent=2)).encode("utf-8"))
     print(json.dumps(receipt, indent=2))
 
 

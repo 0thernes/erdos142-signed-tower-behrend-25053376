@@ -8,19 +8,30 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
-      - name: Run independent zero-float Python Fraction witness verifier
-        run: python3 -I -B verify_signed_tower_8192.py
+      - name: Verify the inventory and regenerate the exact witness receipt
+        run: |
+          sha256sum --strict -c CHECKSUMS.sha256
+          python3 -I -B verify_signed_tower_8192.py
+          git diff --exit-code -- oracle_receipt.json
 
       - name: Install elan and pinned Lean 4.34.1
         run: |
@@ -31,6 +42,16 @@ jobs:
         run: |
           lake exe cache get
           lake build SignedTowerBehrend PalomarChallenge PalomarSolution
-          lake env lean SignedTowerBehrend/VerifyAxioms.lean | tee ci_axioms.txt
-          grep -q "SignedTowerBehrend.behrend_signed_tower_rothNumberNat" ci_axioms.txt
-          ! grep -E "sorryAx|Lean.ofReduceBool|Lean.trustCompiler" ci_axioms.txt
+
+      - name: Match every named Lean dependency report in order
+        run: |
+          lake env lean SignedTowerBehrend/VerifyAxioms.lean > "$RUNNER_TEMP/axioms.txt"
+          cat "$RUNNER_TEMP/axioms.txt"
+          test "$(wc -l < AXIOMS.txt)" -eq 18
+          diff -u AXIOMS.txt "$RUNNER_TEMP/axioms.txt"
+          if grep -E 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler' "$RUNNER_TEMP/axioms.txt"
+          then
+            exit 1
+          else
+            test "$?" -eq 1
+          fi
