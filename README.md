@@ -1,36 +1,48 @@
-# End-to-End Lean 4 Formalization of $r_3(N) \ge N \cdot 2^{-2.5053376\sqrt{\log_2 N}}$ (`SignedTowerBehrend`)
+# Signed-tower lower bounds for three-term progression-free sets
 
-**Author:** Alexander Stephen Donahue — Independent Researcher, Spokane, Washington, USA  
-**ORCID:** [0009-0006-8168-9648](https://orcid.org/0009-0006-8168-9648) · **GitHub:** [0thernes](https://github.com/0thernes) · **Contact:** `0_0@0thernes.art`  
-**License:** Apache-2.0
+[Lean proofs](SignedTowerBehrend/Main.lean) · [Statements and evidence](CLAIMS.md) · [Paper](paper/main.pdf) · [LaTeX](paper/main.tex) · [Checksums](CHECKSUMS.sha256)
 
-## Summary
+Alexander Stephen Donahue · [ORCID 0009-0006-8168-9648](https://orcid.org/0009-0006-8168-9648) · [Apache-2.0](LICENSE) · AI-assisted, unrefereed preprint
 
-`SignedTowerBehrend` is a complete, unconditional, **end-to-end Lean 4.34.1 + Mathlib** formalization proving new world-record asymptotic lower bounds directly on **verbatim Mathlib definitions** (`rothNumberNat`, `ThreeAPFree`, `Finset.Icc`, `ZMod`) with **zero `sorry`, zero custom `axiom`, and zero `native_decide`/`bv_decide`**:
+Let $r_3(N)$ be the largest size of a subset of $\{1,\ldots,N\}$ containing no nonconstant three-term arithmetic progression. For all sufficiently large $N$, this repository proves in Lean 4.34.1 with Mathlib that
 
-| Theorem (`SignedTowerBehrend.Main`) | Verbatim Statement | Prior Record Beaten |
+$$
+r_3(N)\ge N\,2^{-2.5053376\sqrt{\log_2 N}}.
+$$
+
+The [main declarations](SignedTowerBehrend/Main.lean) use Mathlib's `rothNumberNat` and also give a witness in `Finset.Icc 1 N` satisfying `ThreeAPFree`. In natural logarithms the proved lower bound is $N\exp(-2.0858304\sqrt{\ln N})$. The threshold for $N$ is existential. The asymptotic formula asked for in [Erdős problem 142](https://www.erdosproblems.com/142) remains open.
+
+## Numerical comparison and proof scope
+
+Smaller positive coefficients give stronger lower bounds at a common logarithm base. The old comparisons in the paper and Lean source use fixed benchmarks. They do not establish current priority.
+
+| Source | Binary coefficient | Evidence |
 |---|---|---|
-| `behrend_signed_tower_rothNumberNat` | `∃ N₀, ∀ N ≥ N₀, N * 2 ^ (-2.5053376 * √(log₂ N)) ≤ rothNumberNat N` | Beats `dhrstrijker` (`2.50735`, Lean 4) and `ZachL111` (`2.5053379476`, Python `M=32000`) |
-| `behrend_signed_tower_Icc_ThreeAPFree` | `∃ N₀, ∀ N ≥ N₀, ∃ A ⊆ Finset.Icc 1 N, ThreeAPFree (A : Set ℕ) ∧ N * 2 ^ (-2.5053376 * √(log₂ N)) ≤ A.card` | Verbatim `{1,…,N}` `ThreeAPFree` form |
-| `behrend_signed_tower_natLog` | `∃ N₀, ∀ N ≥ N₀, N * Real.exp (-2.0858304 * √(Real.log N)) ≤ rothNumberNat N` | Beats `ZachL111` (`2.08583067`) |
-| `behrend_signed_tower_asymptotic` | `∀ C > 2.5053376, ∃ N₀, ∀ N ≥ N₀, N * 2 ^ (-C * √(log₂ N)) ≤ rothNumberNat N` | Full strict asymptotic family |
-| `behrend_signed_tower_odd_modulus` | `∀ odd m ≥ 3, ∃ N₀, ∀ n ≥ N₀, ∃ A ⊆ (ZMod m)^n, ThreeAPFreeZMod m n A ∧ (0.580517 * m)^n ≤ A.card` | Beats `dhrstrijker` (`0.58002 * m`) |
-| `beats_strijker_250735_asymptotic` | `∃ N₀, ∀ N ≥ N₀, N * 2 ^ (-2.50735 * √(log₂ N)) < rothNumberNat N` | Strict asymptotic domination |
+| This repository | $2.5053376$ | [Lean proof of the eventual integer inequality](SignedTowerBehrend/Main.lean) |
+| Zachary J. Lewis, *Interpolation in the two-regime torus tower* | $C_{4c}+o(1)$ with $2.505331884336506<C_{4c}<2.505331884336507$ | [Theorem 1.1](https://github.com/ZachL111/erdos-142/blob/51801158fdfaca691de9aa423e6a38eec4c5013b/tower-interpolation/main.tex#L77-L98) and [scope of the Lean supplement](https://github.com/ZachL111/erdos-142/blob/51801158fdfaca691de9aa423e6a38eec4c5013b/tower-interpolation/main.tex#L825-L828) |
 
-## Key Formalization Innovations
+Lewis reports a smaller asymptotic coefficient. His [table](https://github.com/ZachL111/erdos-142/blob/51801158fdfaca691de9aa423e6a38eec4c5013b/COMPARISON.md#L79-L96) rounds the threshold to `2.5053318843`, slightly below the exact value. The stated $o(1)$ bound gives any fixed coefficient strictly above the threshold for sufficiently large $N$. For example, $2.505332$ qualifies. The supplement checks selected calculations. The transfer to integers is a written proof. This comparison evaluates the stated constants and scope, without independently certifying that argument.
 
-1. **Seam-free shifted torus coordinates** (`X = Y + 1/10 ∈ (0, 1)` with reflected doubling `u ↦ Int.fract (4/5 - 2*u)`), eliminating modular boundary wraparound.
-2. **Compactness-free Lemma 4** (`exists_trimTower_potential_family`): direct structural induction on depth `d` carrying explicit `(η_d, c_d, M_d, F_d)` with zero compactness/topology.
-3. **Explicit linear margin stability** (`volume_inTower_sdiff_inTrimTower_le`): `volume (inTower d z σ \ inTrimTower δ d z σ) ≤ ofReal (7 * (d + 1) * δ)` with zero Dominated Convergence.
-4. **Derivative-free chord error + sharp `4/5` four-regime curvature factor** (`prim_chord_error`, `towerOp_inactive_chord`): $6.25\times$ sharper than the prior factor `5`, allowing a compact $M = 8192 = 2^{13}$ balanced binary tree (`NTree`) to beat $M = 32{,}000$ completely inside the Lean 4 kernel (`decide`, zero `native_decide`, zero `Nat.gcd`).
+The declaration `beats_zachl111_25053379476` checks only $2.5053376<2.5053379476$. The separate declaration `beats_strijker_250735_asymptotic` proves an eventual strict bound at $2.50735$. See [the claim table](CLAIMS.md) for the domains, including the odd-modulus result.
 
-## Verification & Size
+## How the checks fit together
 
-- **Lean 4.34.1 + Mathlib `d13f23b7`:** 14 `.lean` files, **5,694 lines**, `autoImplicit = false`, `relaxedAutoImplicit = false`.
-- **Axiom Audit (`AXIOMS.txt`):** All **18/18** audited declarations depend strictly on `[propext, Classical.choice, Quot.sound]`.
-- **Independent Rational Oracle (`verify_signed_tower_8192.py`):** Zero-float `fractions.Fraction` check confirming `witness_8192.json` (SHA-256 `1b74e17a03b94ed97c59d108ea0c5c4a003704fb6ad5cce9a3e7d9b556a44827`), all 16,384 table checks, all 10,994 inactive checks, all 5,398 active checks, and the exact rational Taylor bounds (`status: PASS`).
-- **White Paper:** `paper/main.pdf` (AMS-LaTeX, compiled via Tectonic and visually audited).
+The [geometric proof](SignedTowerBehrend/TowerGeom.lean) constructs a potential on a trimmed tower. [Piecewise linear estimates](SignedTowerBehrend/PiecewiseLinear.lean) and the [witness data](SignedTowerBehrend/WitnessData.lean) support the rate calculation. The [lattice argument](SignedTowerBehrend/LatticeBridge.lean) connects the construction to integer sets. The [Python verifier](verify_signed_tower_8192.py) checks the rational witness independently. Its [receipt](oracle_receipt.json) records 10,994 inactive and 5,398 active checks.
 
-## Honest Scope
+The [challenge template](PalomarChallenge.lean) intentionally contains five `sorry` placeholders. The [solution](PalomarSolution.lean) imports the main proof and supplies the five matching results. The [dependency audit](SignedTowerBehrend/VerifyAxioms.lean) imports the main proof and checks 18 named declarations. Each [recorded report](AXIOMS.txt) lists `propext`, `Classical.choice` and `Quot.sound`. The [hosted run at bf376ff7](https://github.com/0thernes/erdos142-signed-tower-behrend-25053376/actions/runs/50676026823) covers the unchanged proof sources preceding this documentation revision.
 
-Erdős Problem #142 remains **OPEN**. This repository establishes an improved machine-checked lower bound for the $k = 3$ case (`rothNumberNat`) and does not resolve Erdős Problem #142.
+## Reproduce
+
+From a clean checkout, use Python 3.12, elan with the pinned Lean version, GNU sha256sum and diff. The [workflow](.github/workflows/ci.yml) also builds the challenge and solution separately.
+
+~~~sh
+sha256sum --check --strict CHECKSUMS.sha256
+python3 -I -B verify_signed_tower_8192.py
+git diff --exit-code -- oracle_receipt.json
+lake exe cache get
+lake build SignedTowerBehrend PalomarSolution
+lake env lean SignedTowerBehrend/VerifyAxioms.lean > axioms.actual
+diff -u AXIOMS.txt axioms.actual
+~~~
+
+Cite the exact Git revision with the [citation metadata](CITATION.cff). A hash checks file identity relative to a trusted manifest. Neither the experiments nor the formal checks determine priority or peer review.
