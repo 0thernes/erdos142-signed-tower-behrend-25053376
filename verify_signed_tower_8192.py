@@ -26,6 +26,9 @@ from pathlib import Path
 
 
 def main():
+    # The certificate uses Python assertions. Optimized Python removes them.
+    if not __debug__:
+        raise SystemExit("Verification requires Python assertions. Run without -O or -OO.")
     base = Path(__file__).resolve().parent
     wpath = base / "witness_8192.json"
     raw = wpath.read_bytes()
